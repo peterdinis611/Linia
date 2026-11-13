@@ -146,3 +146,25 @@ export function IconTools(props: IconProps) {
     </Svg>
   );
 }
+
+export function IconView3d(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7z" />
+      <path d="M12 4v16M4 8.5l8 4.5 8-4.5" />
+    </Svg>
+  );
+}
+
+export function IconOrbit(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3a9 9 0 0 1 9 9" />
+      <path d="M21 12a9 9 0 0 1-9 9" />
+      <path d="M12 21a9 9 0 0 1-9-9" />
+      <path d="M3 12a9 9 0 0 1 9-9" />
+      <path d="M19.5 7.5 21 12l-4.2-.9" />
+    </Svg>
+  );
+}

@@ -2024,6 +2024,56 @@ html:not(.dark) .board-clock .kicker {
   background: var(--paper-sunken);
 }
 
+.map-stage[data-map-off] {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      ellipse at 30% 20%,
+      color-mix(in srgb, var(--amber) 12%, transparent),
+      transparent 55%
+    ),
+    var(--paper-sunken);
+}
+
+.map-off {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 0.55rem;
+  justify-items: start;
+  max-width: 22rem;
+  margin: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: color-mix(in srgb, var(--paper-raised) 92%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.map-off .kicker {
+  margin: 0;
+}
+
+.map-off-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.map-off-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+
+.map-off .stamp {
+  margin-top: 0.25rem;
+}
+
 .map-stage::before {
   content: "";
   position: absolute;
@@ -2379,6 +2429,23 @@ html.dark .map-tiles-ink.maplibregl-map {
 .map-chrome button[aria-pressed="true"] {
   color: var(--signal);
   background: color-mix(in srgb, var(--signal) 10%, transparent);
+}
+
+.map-chrome button[data-testid="map-orbit"][data-on="true"] svg {
+  transform-origin: 50% 50%;
+  animation: map-orbit-spin 2.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-chrome button[data-testid="map-orbit"][data-on="true"] svg {
+    animation: none;
+  }
+}
+
+@keyframes map-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .dark .map-chrome,

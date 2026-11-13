@@ -31,6 +31,7 @@ import { PrintTicket } from "./PrintTicket";
 import { MAP_ALT_MAX, RouteMap } from "./RouteMap";
 import { SearchForm } from "./SearchForm";
 import { ShortcutsHint } from "./ShortcutsHint";
+import { MapStamp } from "./MapStamp";
 import { SoundStamp } from "./SoundStamp";
 import { StationBoard } from "./StationBoard";
 import { WatchStamp } from "./WatchStamp";
@@ -257,6 +258,7 @@ export function JourneySearch() {
           <div className="desk-strip">
             <LanguageSwitcher search={search.shareQuery} />
             <ThemeSwitcher />
+            <MapStamp />
             <SoundStamp />
           </div>
           <StationClock />

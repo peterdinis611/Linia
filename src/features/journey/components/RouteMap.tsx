@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { HallLoader } from "@/components/status/HallLoader";
 import { useI18n } from "@/i18n/provider";
@@ -17,6 +17,11 @@ import type { Itinerary, Place, SelectedPlace, TransitAlert } from "@/lib/transi
 import type { MapPickMode, RouteMode } from "../hooks/use-journey-search";
 import type { RecentSearch } from "../lib/recent";
 import type { PinnedSearch } from "../lib/pinned";
+import {
+  getMapEnabledSnapshot,
+  setMapEnabled,
+  subscribeMapEnabled,
+} from "../lib/map-perf";
 import { roleForMapClick } from "../lib/pins";
 import { itineraryKey } from "../lib/share";
 import { HallTape } from "./AlertStrip";
@@ -108,6 +113,11 @@ export function RouteMap({
   const stageRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const mapOn = useSyncExternalStore(
+    subscribeMapEnabled,
+    getMapEnabledSnapshot,
+    () => true,
+  );
   const viaNames =
     routeMode === "via"
       ? via
@@ -185,6 +195,12 @@ export function RouteMap({
   );
 
   useEffect(() => {
+    if (!mapOn) {
+      setMapReady(false);
+      setFull(false);
+      if (pickMode !== "idle") onPickModeChange("idle");
+      return;
+    }
     if (full) {
       setMapReady(true);
       return;
@@ -203,7 +219,7 @@ export function RouteMap({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [full]);
+  }, [full, mapOn, pickMode, onPickModeChange]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -240,9 +256,24 @@ export function RouteMap({
         ref={stageRef}
         id={stageId}
         data-pick={pickMode}
+        data-map-off={!mapOn || undefined}
         className={`map-stage${pickMode !== "idle" ? " map-stage-picking" : ""}${full ? " map-stage-full" : ""}`}
       >
-      {mapReady ? (
+      {!mapOn ? (
+        <div className="map-off" data-testid="map-off">
+          <p className="kicker">{t("map.perfOffKicker")}</p>
+          <p className="map-off-title">{t("map.perfOffTitle")}</p>
+          <p className="map-off-body">{t("map.perfOffBody")}</p>
+          <button
+            type="button"
+            className="stamp"
+            data-testid="map-perf-enable"
+            onClick={() => setMapEnabled(true)}
+          >
+            {t("map.perfEnable")}
+          </button>
+        </div>
+      ) : mapReady ? (
         <RouteMapInner
           itinerary={itinerary}
           alternatives={alternatives.slice(0, MAP_ALT_MAX)}
@@ -273,6 +304,8 @@ export function RouteMap({
       ) : (
         <div className="h-full w-full" data-testid="map-pending" />
       )}
+      {mapOn ? (
+      <>
       <div className="map-pin-dock pointer-events-none">
         <div className="map-pin-bar pointer-events-auto">
           <PickStamp
@@ -465,6 +498,8 @@ export function RouteMap({
           )}
         </div>
       </div>
+      </>
+      ) : null}
       </div>
     </>
   );
