@@ -469,6 +469,7 @@ export const en = {
   },
   errors: {
     searchFailed: "Search failed",
+    rateLimited: "Too many searches — wait a moment and try again",
     geoDenied: "Location access was denied",
     geoFailed: "Your location could not be read",
     geoUnsupported: "This browser cannot read your location",

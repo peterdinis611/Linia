@@ -471,6 +471,7 @@ export const de: Messages = {
   },
   errors: {
     searchFailed: "Suche fehlgeschlagen",
+    rateLimited: "Zu viele Suchen — kurz warten und erneut versuchen",
     geoDenied: "Standortzugriff wurde verweigert",
     geoFailed: "Dein Standort konnte nicht gelesen werden",
     geoUnsupported: "Dieser Browser kann deinen Standort nicht lesen",

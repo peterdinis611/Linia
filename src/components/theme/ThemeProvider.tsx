@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -23,6 +24,9 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+const useIsoLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 function persistTheme(theme: Theme) {
   document.cookie = `${themeCookie}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
@@ -40,6 +44,14 @@ function applyResolved(resolved: ResolvedTheme) {
   document.documentElement.style.colorScheme = resolved;
 }
 
+function readClientTheme(): { theme: Theme; resolved: ResolvedTheme } {
+  if (typeof window === "undefined") {
+    return { theme: "system", resolved: "light" };
+  }
+  const theme = themeFromCookieString(document.cookie);
+  return { theme, resolved: resolveTheme(theme) };
+}
+
 export function ThemeProvider({
   children,
   initialTheme,
@@ -49,32 +61,34 @@ export function ThemeProvider({
   initialTheme?: Theme;
   initialResolved?: ResolvedTheme;
 }) {
-  const [theme, setThemeState] = useState<Theme>(initialTheme ?? "system");
-  const [resolved, setResolved] = useState<ResolvedTheme>(
-    () => initialResolved ?? (initialTheme === "dark" ? "dark" : "light"),
+  const [theme, setThemeState] = useState<Theme>(
+    () => initialTheme ?? readClientTheme().theme,
   );
-  const [synced, setSynced] = useState(initialTheme != null);
+  const [resolved, setResolved] = useState<ResolvedTheme>(
+    () =>
+      initialResolved ??
+      (initialTheme === "dark"
+        ? "dark"
+        : initialTheme === "light"
+          ? "light"
+          : readClientTheme().resolved),
+  );
 
-  useEffect(() => {
-    if (initialTheme != null) return;
-    setThemeState(themeFromCookieString(document.cookie));
-    setSynced(true);
-  }, [initialTheme]);
-
-  useEffect(() => {
-    if (!synced) return;
-    const apply = () => {
-      const next = resolveTheme(theme);
-      applyResolved(next);
-      setResolved(next);
-    };
-    apply();
+  useIsoLayoutEffect(() => {
+    const next = resolveTheme(theme);
+    applyResolved(next);
+    setResolved(next);
     persistTheme(theme);
     if (theme !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [theme, synced]);
+    const onChange = () => {
+      const value = resolveTheme("system");
+      applyResolved(value);
+      setResolved(value);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [theme]);
 
   const value = useMemo(
     () => ({

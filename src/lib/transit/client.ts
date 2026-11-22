@@ -1,4 +1,5 @@
 import { TransitError } from "@/lib/errors";
+import { beginMotisWork, noteMotis429 } from "@/lib/motis-load";
 import { hasMappableCoords } from "./geocode-rank";
 import type { DistanceFilter, ModeFilter, SelectedPlace } from "@/lib/schemas";
 
@@ -76,7 +77,8 @@ export function transitModesFor(
   return (modes.length > 0 ? modes : byDistance).join(",");
 }
 
-const RETRY_STATUS = new Set([429, 502, 503, 504]);
+/** Retry overloaded upstreams — never 429 (that multiplies MOTIS pressure). */
+const RETRY_STATUS = new Set([502, 503, 504]);
 
 export function isAbortError(error: unknown) {
   if (!error || typeof error !== "object") return false;
@@ -127,38 +129,48 @@ export async function motisFetch(
     signal: options?.signal,
   };
 
+  const endWork = beginMotisWork();
   let lastError: unknown;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    if (options?.signal?.aborted) {
-      throw (
-        options.signal.reason ?? new DOMException("Aborted", "AbortError")
-      );
-    }
-    let response: Response;
-    try {
-      response = await fetch(url, init);
-    } catch (error) {
-      if (isAbortError(error) || options?.signal?.aborted) throw error;
-      lastError = error;
-      if (attempt === 0) {
-        await wait(300, options?.signal);
+  try {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (options?.signal?.aborted) {
+        throw (
+          options.signal.reason ?? new DOMException("Aborted", "AbortError")
+        );
+      }
+      let response: Response;
+      try {
+        response = await fetch(url, init);
+      } catch (error) {
+        if (isAbortError(error) || options?.signal?.aborted) throw error;
+        lastError = error;
+        if (attempt === 0) {
+          await wait(300, options?.signal);
+          continue;
+        }
+        throw new TransitError(
+          error instanceof Error ? error.message : "Network request failed",
+        );
+      }
+
+      if (response.ok) return response.json();
+      if (response.status === 429) {
+        noteMotis429();
+        const detail = await response.text().catch(() => "");
+        throw new TransitError(detail || `Request failed (${response.status})`);
+      }
+      if (attempt === 0 && RETRY_STATUS.has(response.status)) {
+        await wait(450, options?.signal);
         continue;
       }
-      throw new TransitError(
-        error instanceof Error ? error.message : "Network request failed",
-      );
+      const detail = await response.text().catch(() => "");
+      throw new TransitError(detail || `Request failed (${response.status})`);
     }
 
-    if (response.ok) return response.json();
-    if (attempt === 0 && RETRY_STATUS.has(response.status)) {
-      await wait(300, options?.signal);
-      continue;
-    }
-    const detail = await response.text().catch(() => "");
-    throw new TransitError(detail || `Request failed (${response.status})`);
+    throw new TransitError(
+      lastError instanceof Error ? lastError.message : "Network request failed",
+    );
+  } finally {
+    endWork();
   }
-
-  throw new TransitError(
-    lastError instanceof Error ? lastError.message : "Network request failed",
-  );
 }

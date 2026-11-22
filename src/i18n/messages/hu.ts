@@ -471,6 +471,7 @@ export const hu: Messages = {
   },
   errors: {
     searchFailed: "A keresés sikertelen",
+    rateLimited: "Túl sok keresés — várj egy kicsit, majd próbáld újra",
     geoDenied: "A helyhozzáférést elutasították",
     geoFailed: "A helyedet nem lehetett olvasni",
     geoUnsupported: "Ez a böngésző nem olvassa a helyet",

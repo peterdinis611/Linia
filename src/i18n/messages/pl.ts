@@ -471,6 +471,7 @@ export const pl: Messages = {
   },
   errors: {
     searchFailed: "Wyszukiwanie nie powiodło się",
+    rateLimited: "Za dużo wyszukiwań — poczekaj chwilę i spróbuj ponownie",
     geoDenied: "Odmówiono dostępu do lokalizacji",
     geoFailed: "Nie udało się odczytać lokalizacji",
     geoUnsupported: "Ta przeglądarka nie odczyta lokalizacji",

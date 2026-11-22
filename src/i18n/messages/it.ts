@@ -475,6 +475,7 @@ export const it: Messages = {
   },
   errors: {
     searchFailed: "Ricerca non riuscita",
+    rateLimited: "Troppe ricerche — attendi un momento e riprova",
     geoDenied: "L'accesso alla posizione è stato negato",
     geoFailed: "La tua posizione non si è potuta leggere",
     geoUnsupported: "Questo browser non può leggere la tua posizione",

@@ -471,6 +471,7 @@ export const fr: Messages = {
   },
   errors: {
     searchFailed: "La recherche a échoué",
+    rateLimited: "Trop de recherches — attendez un instant et réessayez",
     geoDenied: "L’accès à la position a été refusé",
     geoFailed: "Votre position n’a pas pu être lue",
     geoUnsupported: "Ce navigateur ne peut pas lire votre position",

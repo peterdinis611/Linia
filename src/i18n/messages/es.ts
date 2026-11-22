@@ -473,6 +473,7 @@ export const es: Messages = {
   },
   errors: {
     searchFailed: "La búsqueda falló",
+    rateLimited: "Demasiadas búsquedas — espera un momento e inténtalo de nuevo",
     geoDenied: "Se denegó el acceso a la ubicación",
     geoFailed: "No se pudo leer tu ubicación",
     geoUnsupported: "Este navegador no puede leer tu ubicación",

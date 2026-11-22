@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { HallToaster } from "@/components/ui/hall-toaster";
@@ -14,12 +13,10 @@ import {
   serializeJsonLd,
   sitemapHref,
 } from "@/lib/seo";
-import {
-  resolveThemeOnServer,
-  themeCookie,
-  themeFromCookieValue,
-} from "@/lib/theme";
+import { themeBootScript } from "@/lib/theme";
 import "../globals.css";
+
+export const dynamic = "force-static";
 
 export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -55,22 +52,16 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const messages = getDictionary(locale);
-  const cookieStore = await cookies();
-  const theme = themeFromCookieValue(cookieStore.get(themeCookie)?.value);
-  const resolved = resolveThemeOnServer(
-    theme,
-    (await headers()).get("sec-ch-prefers-color-scheme"),
-  );
 
   return (
     <html
       lang={locale}
       dir="ltr"
       suppressHydrationWarning
-      className={`${hallFontClass(localeNeedsLatinExt(locale))} h-full overflow-hidden antialiased${resolved === "dark" ? " dark" : ""}`}
-      style={{ colorScheme: resolved }}
+      className={`${hallFontClass(localeNeedsLatinExt(locale))} h-full overflow-hidden antialiased`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <link rel="sitemap" type="application/xml" title="Sitemap" href={sitemapHref()} />
         <link rel="preconnect" href="https://server.arcgisonline.com" />
         <script
@@ -82,7 +73,7 @@ export default async function LocaleLayout({
       </head>
       <body className="h-full overflow-hidden font-sans text-ink">
         <I18nProvider locale={locale} messages={messages}>
-          <ThemeProvider initialTheme={theme} initialResolved={resolved}>
+          <ThemeProvider>
             {children}
             <HallToaster />
           </ThemeProvider>

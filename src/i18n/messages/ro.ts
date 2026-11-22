@@ -472,6 +472,7 @@ export const ro: Messages = {
   },
   errors: {
     searchFailed: "Căutarea a eșuat",
+    rateLimited: "Prea multe căutări — așteaptă un moment și încearcă din nou",
     geoDenied: "Accesul la locație a fost refuzat",
     geoFailed: "Locația ta nu a putut fi citită",
     geoUnsupported: "Acest browser nu poate citi locația ta",

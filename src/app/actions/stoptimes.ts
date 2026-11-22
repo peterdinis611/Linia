@@ -1,6 +1,7 @@
 "use server";
 
 import { TransitError } from "@/lib/errors";
+import { allowMotisPeeks } from "@/lib/motis-load";
 import { actionClient } from "@/lib/safe-action";
 import {
   stopTimesInputSchema,
@@ -49,6 +50,7 @@ export const getStopTimesAction = actionClient
 
     const body = await motisFetch("/v5/stoptimes", params, {
       language: parsedInput.language,
+      revalidate: parsedInput.time ? 45 : 20,
     });
     if (!body || typeof body !== "object") {
       throw new TransitError("errors.searchFailed");
@@ -63,7 +65,7 @@ export const getStopTimesAction = actionClient
 
     let lastAt: string | undefined;
     let serviceFrom: string | undefined;
-    if (canPeekStop({ type: "STOP", id: stopId })) {
+    if (allowMotisPeeks() && canPeekStop({ type: "STOP", id: stopId })) {
       const requested = parsedInput.time
         ? Date.parse(parsedInput.time)
         : Date.now();

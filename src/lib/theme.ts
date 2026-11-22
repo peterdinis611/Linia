@@ -30,3 +30,9 @@ export function resolveThemeOnServer(
   if (theme === "light") return "light";
   return prefersColorScheme === "dark" ? "dark" : "light";
 }
+
+/**
+ * Inline boot script — paint theme before React without reading cookies
+ * on the server (keeps the locale layout CDN-cacheable).
+ */
+export const themeBootScript = `(function(){try{var m=document.cookie.match(/(?:^|; )${themeCookie}=([^;]*)/);var t=m?decodeURIComponent(m[1]):"system";var dark=t==="dark"||(t!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var root=document.documentElement;root.classList.toggle("dark",dark);root.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;

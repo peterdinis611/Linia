@@ -472,6 +472,7 @@ export const hr: Messages = {
   },
   errors: {
     searchFailed: "Pretraga nije uspjela",
+    rateLimited: "Previše pretraga — pričekaj trenutak i pokušaj ponovo",
     geoDenied: "Pristup lokaciji je odbijen",
     geoFailed: "Tvoja lokacija se nije mogla pročitati",
     geoUnsupported: "Ovaj preglednik ne može pročitati tvoju lokaciju",

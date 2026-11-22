@@ -472,6 +472,7 @@ export const nl: Messages = {
   },
   errors: {
     searchFailed: "Zoeken mislukt",
+    rateLimited: "Te veel zoekopdrachten — wacht even en probeer opnieuw",
     geoDenied: "Locatietoegang is geweigerd",
     geoFailed: "Je locatie kon niet worden gelezen",
     geoUnsupported: "Deze browser kan je locatie niet lezen",

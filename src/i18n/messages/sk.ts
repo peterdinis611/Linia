@@ -470,6 +470,7 @@ export const sk: Messages = {
   },
   errors: {
     searchFailed: "Hľadanie zlyhalo",
+    rateLimited: "Príliš veľa hľadaní — chvíľu počkaj a skús znova",
     geoDenied: "Polohu ste nepovolili",
     geoFailed: "Polohu sa nepodarilo zistiť",
     geoUnsupported: "Tento prehliadač nevie zistiť polohu",

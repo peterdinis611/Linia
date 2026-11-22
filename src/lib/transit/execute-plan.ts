@@ -6,13 +6,12 @@ import {
   placeSchema,
 } from "@/lib/schemas";
 import { motisFetch, placeQueryParam, transitModesFor } from "@/lib/transit/client";
+import { planPageBudget } from "@/lib/motis-load";
 import {
   collectPlanPages,
   DAY_ENOUGH_JOURNEYS,
   DAY_ITINERARIES,
   DAY_SECONDS,
-  MAX_DAY_PAGES,
-  MAX_NEAR_PAGES,
   NEAR_ENOUGH_JOURNEYS,
   NEAR_HORIZON_SECONDS,
   NEAR_ITINERARIES,
@@ -30,6 +29,8 @@ import type { Itinerary, PlanResponse } from "@/lib/transit/types";
 
 export type ExecutePlanOptions = {
   signal?: AbortSignal;
+  /** Skip empty-board peeks when MOTIS is hot. Default true. */
+  allowPeeks?: boolean;
 };
 
 export async function executePlan(
@@ -37,6 +38,7 @@ export async function executePlan(
   options?: ExecutePlanOptions,
 ): Promise<PlanResponse> {
   const signal = options?.signal;
+  const allowPeeks = options?.allowPeeks !== false;
   throwIfAborted(signal);
 
   const allDay = Boolean(parsedInput.allDay);
@@ -104,17 +106,18 @@ export async function executePlan(
     params.set("viaMinimumStay", viaIds.map(() => "0").join(","));
   }
 
+  // Cache "leave now" for ~30s so spikes share MOTIS work (fresh bypasses).
   const revalidate = parsedInput.fresh
     ? undefined
     : allDay
       ? 60
       : time
         ? 45
-        : undefined;
+        : 30;
   const stamp = time ?? parsedInput.time;
   const arriveBy = allDay ? false : parsedInput.arriveBy;
   const enoughUnique = allDay ? DAY_ENOUGH_JOURNEYS : NEAR_ENOUGH_JOURNEYS;
-  const maxPages = allDay ? MAX_DAY_PAGES : MAX_NEAR_PAGES;
+  const maxPages = planPageBudget(allDay);
   const horizonSeconds = allDay ? DAY_SECONDS : NEAR_HORIZON_SECONDS;
 
   if (paging === "rest") {
@@ -166,7 +169,7 @@ export async function executePlan(
   let lastAt: string | undefined;
   let nextPageCursor = first.nextPageCursor;
 
-  if (kept.length === 0 && canPeekStop(parsedInput.from)) {
+  if (kept.length === 0 && allowPeeks && canPeekStop(parsedInput.from)) {
     const requested = stamp ? Date.parse(stamp) : Date.now();
     const stopId = parsedInput.from.id;
     const [nextStamp, prevStamp] = await Promise.all([

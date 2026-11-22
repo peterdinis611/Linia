@@ -114,4 +114,17 @@ describe("motisFetch", () => {
     ).rejects.toBeInstanceOf(TransitError);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+
+  it("does not retry a 429 from MOTIS", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 429,
+      text: async () => "slow down",
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(
+      motisFetch("/v5/plan", new URLSearchParams({ fromPlace: "x" })),
+    ).rejects.toBeInstanceOf(TransitError);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
 });

@@ -471,6 +471,7 @@ export const cs: Messages = {
   },
   errors: {
     searchFailed: "Hledání selhalo",
+    rateLimited: "Příliš mnoho hledání — chvíli počkejte a zkuste znovu",
     geoDenied: "Polohu jste nepovolili",
     geoFailed: "Polohu se nepodařilo zjistit",
     geoUnsupported: "Tento prohlížeč neumí zjistit polohu",
