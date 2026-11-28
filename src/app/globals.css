@@ -2431,23 +2431,6 @@ html.dark .map-tiles-ink.maplibregl-map {
   background: color-mix(in srgb, var(--signal) 10%, transparent);
 }
 
-.map-chrome button[data-testid="map-orbit"][data-on="true"] svg {
-  transform-origin: 50% 50%;
-  animation: map-orbit-spin 2.8s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-chrome button[data-testid="map-orbit"][data-on="true"] svg {
-    animation: none;
-  }
-}
-
-@keyframes map-orbit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .dark .map-chrome,
 .dark .map-pin-bar {
   border-color: color-mix(in srgb, var(--amber) 26%, var(--rule));

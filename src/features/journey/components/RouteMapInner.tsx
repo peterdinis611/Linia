@@ -18,9 +18,7 @@ import {
   IconMinus,
   IconPlus,
   IconSatellite,
-  IconOrbit,
   IconTools,
-  IconView3d,
 } from "@/components/icons";
 import type {
   LngLatBoundsLike,
@@ -63,123 +61,6 @@ const CALL_MAX = 28;
 const PATH_MAX_POINTS = 200;
 /** Other result tracks drawn faded under the selected print. */
 export const MAP_ALT_MAX = 4;
-const TERRAIN_SOURCE = "linia-terrain";
-const HILLSHADE_LAYER = "linia-hillshade";
-const VIEW_3D_PITCH = 68;
-const VIEW_3D_BEARING = -28;
-/** Full turn in ~28s — slow enough to read the wall chart. */
-const ORBIT_DEG_PER_SEC = 13;
-
-function prefersReducedMotion() {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return false;
-  }
-}
-
-function motionDuration(ms: number) {
-  return prefersReducedMotion() ? 0 : ms;
-}
-
-function applyTerrain(map: MapLibreMap, on: boolean, night = false) {
-  if (on) {
-    if (!map.getSource(TERRAIN_SOURCE)) {
-      map.addSource(TERRAIN_SOURCE, {
-        type: "raster-dem",
-        tiles: [
-          "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
-        ],
-        encoding: "terrarium",
-        tileSize: 256,
-        maxzoom: 15,
-      });
-    }
-    map.setTerrain({
-      source: TERRAIN_SOURCE,
-      exaggeration: night ? 1.55 : 1.7,
-    });
-    if (!map.getLayer(HILLSHADE_LAYER)) {
-      const beforeId = map
-        .getStyle()
-        ?.layers?.find((layer) => layer.type === "symbol")?.id;
-      map.addLayer(
-        {
-          id: HILLSHADE_LAYER,
-          type: "hillshade",
-          source: TERRAIN_SOURCE,
-          paint: {
-            "hillshade-exaggeration": night ? 0.55 : 0.62,
-            "hillshade-shadow-color": night ? "#05070c" : "#2a241c",
-            "hillshade-highlight-color": night ? "#d7e4f5" : "#fff8ec",
-            "hillshade-accent-color": night ? "#6b7f9a" : "#8a7352",
-            "hillshade-illumination-direction": 315,
-            "hillshade-illumination-anchor": "viewport",
-          },
-        },
-        beforeId,
-      );
-    }
-    try {
-      map.setSky(
-        night
-          ? {
-              "sky-color": "#0a1220",
-              "horizon-color": "#1a2738",
-              "fog-color": "#101820",
-              "atmosphere-blend": 0.62,
-            }
-          : {
-              "sky-color": "#9eb8d4",
-              "horizon-color": "#e8dfd0",
-              "fog-color": "#efe6d8",
-              "atmosphere-blend": 0.55,
-            },
-      );
-    } catch {
-      // unsupported sky
-    }
-    return;
-  }
-  map.setTerrain(null);
-  if (map.getLayer(HILLSHADE_LAYER)) {
-    map.removeLayer(HILLSHADE_LAYER);
-  }
-  try {
-    map.setSky({});
-  } catch {
-    // ignore
-  }
-  if (map.getSource(TERRAIN_SOURCE)) {
-    map.removeSource(TERRAIN_SOURCE);
-  }
-}
-
-function enter3dCamera(map: MapLibreMap) {
-  const zoom = map.getZoom();
-  map.easeTo({
-    pitch: VIEW_3D_PITCH,
-    bearing: normalizeBearing(map.getBearing() || VIEW_3D_BEARING),
-    zoom: zoom > 5 ? Math.max(zoom - 0.45, map.getMinZoom()) : zoom,
-    duration: motionDuration(920),
-    easing: (t) => 1 - (1 - t) ** 3,
-  });
-}
-
-function exit3dCamera(map: MapLibreMap) {
-  map.easeTo({
-    pitch: 0,
-    bearing: 0,
-    duration: motionDuration(520),
-    easing: (t) => 1 - (1 - t) ** 3,
-  });
-}
-
-function normalizeBearing(bearing: number) {
-  const wrapped = ((bearing % 360) + 360) % 360;
-  return wrapped > 180 ? wrapped - 360 : wrapped;
-}
 
 const ALT_COLORS_LIGHT = ["#91897d", "#6a645a", "#c0b9ae", "#7a7268"];
 const ALT_COLORS_DARK = ["#8b97a8", "#5c6b7e", "#3a4556", "#2a3340"];
@@ -609,11 +490,6 @@ export default function RouteMapInner({
         zoom={4}
         minZoom={2}
         maxZoom={19}
-        maxPitch={85}
-        pitchWithRotate
-        dragRotate
-        touchPitch
-        touchZoomRotate
         theme={nightMap ? "dark" : "light"}
         styles={mapStyles}
         className={`h-full w-full ${tileSkin}`.trim()}
@@ -624,7 +500,6 @@ export default function RouteMapInner({
         <FitPoints points={fitPoints} fitKey={fitKey} />
         <MapToolbar
           basemap={basemap}
-          nightMap={nightMap}
           full={full}
           fitPoints={fitPoints}
           onBasemapChange={setBasemap}
@@ -806,29 +681,23 @@ function MapClickCatcher({
 
 function MapToolbar({
   basemap,
-  nightMap,
   full,
   fitPoints,
   onBasemapChange,
   onToggleFull,
 }: {
   basemap: Basemap;
-  nightMap: boolean;
   full: boolean;
   fitPoints: [number, number][];
   onBasemapChange: (value: Basemap) => void;
   onToggleFull?: () => void;
 }) {
-  const { map, isLoaded } = useMap();
+  const { map } = useMap();
   const { t } = useI18n();
   const narrow = useNarrowChrome();
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [view3d, setView3d] = useState(false);
-  const [orbit, setOrbit] = useState(false);
   const [host, setHost] = useState<HTMLElement | null>(null);
   const showTools = !narrow || toolsOpen;
-  const view3dRef = useRef(view3d);
-  view3dRef.current = view3d;
 
   useEffect(() => {
     if (!map) return;
@@ -840,100 +709,6 @@ function MapToolbar({
     if (!narrow) setToolsOpen(false);
   }, [narrow]);
 
-  useEffect(() => {
-    if (!map || !isLoaded) return;
-
-    const syncTerrain = () => {
-      if (!map.isStyleLoaded()) return;
-      applyTerrain(map, view3d, nightMap);
-    };
-
-    syncTerrain();
-
-    const onStyle = () => {
-      syncTerrain();
-      if (!view3dRef.current) return;
-      map.jumpTo({
-        pitch: Math.max(map.getPitch(), VIEW_3D_PITCH),
-        bearing: map.getBearing() || VIEW_3D_BEARING,
-      });
-    };
-    map.on("style.load", onStyle);
-    return () => {
-      map.off("style.load", onStyle);
-      if (map.getTerrain()) applyTerrain(map, false, nightMap);
-    };
-  }, [map, isLoaded, view3d, nightMap]);
-
-  useEffect(() => {
-    if (!map || !isLoaded) return;
-    if (view3d) {
-      enter3dCamera(map);
-      return;
-    }
-    setOrbit(false);
-    exit3dCamera(map);
-  }, [map, isLoaded, view3d]);
-
-  useEffect(() => {
-    if (!map || !isLoaded || !orbit) return;
-    if (!view3d) {
-      setView3d(true);
-      return;
-    }
-    if (prefersReducedMotion()) {
-      setOrbit(false);
-      return;
-    }
-
-    let raf = 0;
-    let last = performance.now();
-    let paused = false;
-    let resumeTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const tick = (now: number) => {
-      const dt = Math.min(48, now - last);
-      last = now;
-      if (!paused && !map.isMoving()) {
-        map.setBearing(map.getBearing() + (ORBIT_DEG_PER_SEC * dt) / 1000);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    const bumpPause = () => {
-      paused = true;
-      if (resumeTimer) clearTimeout(resumeTimer);
-      resumeTimer = setTimeout(() => {
-        paused = false;
-        last = performance.now();
-      }, 1800);
-    };
-    const stopOrbit = () => setOrbit(false);
-
-    const onVisibility = () => {
-      if (document.hidden) stopOrbit();
-    };
-
-    map.on("dragstart", bumpPause);
-    map.on("rotatestart", bumpPause);
-    map.on("pitchstart", bumpPause);
-    map.on("zoomstart", bumpPause);
-    map.getCanvas().addEventListener("pointerdown", bumpPause);
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      if (resumeTimer) clearTimeout(resumeTimer);
-      map.off("dragstart", bumpPause);
-      map.off("rotatestart", bumpPause);
-      map.off("pitchstart", bumpPause);
-      map.off("zoomstart", bumpPause);
-      map.getCanvas().removeEventListener("pointerdown", bumpPause);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [map, isLoaded, orbit, view3d]);
-
   function locateHere() {
     if (!navigator.geolocation || !map) return;
     navigator.geolocation.getCurrentPosition(
@@ -941,8 +716,7 @@ function MapToolbar({
         map.easeTo({
           center: [position.coords.longitude, position.coords.latitude],
           zoom: Math.max(map.getZoom(), 15),
-          pitch: view3d ? VIEW_3D_PITCH : map.getPitch(),
-          duration: motionDuration(600),
+          duration: 600,
         });
       },
       () => {
@@ -954,15 +728,7 @@ function MapToolbar({
 
   function fitTicket() {
     if (!map) return;
-    fitMapToPoints(map, fitPoints, view3d);
-  }
-
-  function toggleOrbit() {
-    setOrbit((on) => {
-      const next = !on;
-      if (next && !view3d) setView3d(true);
-      return next;
-    });
+    fitMapToPoints(map, fitPoints);
   }
 
   const chrome = (
@@ -997,27 +763,6 @@ function MapToolbar({
             onClick={() => onBasemapChange("satellite")}
           >
             <IconSatellite />
-          </ChromeButton>
-          <ChromeButton
-            label={view3d ? t("map.viewFlat") : t("map.view3d")}
-            pressed={view3d}
-            testId="map-3d"
-            onClick={() =>
-              setView3d((on) => {
-                if (on) setOrbit(false);
-                return !on;
-              })
-            }
-          >
-            <IconView3d />
-          </ChromeButton>
-          <ChromeButton
-            label={orbit ? t("map.orbitStop") : t("map.orbit")}
-            pressed={orbit}
-            testId="map-orbit"
-            onClick={toggleOrbit}
-          >
-            <IconOrbit />
           </ChromeButton>
           <ChromeButton
             label={t("map.here")}
@@ -1069,22 +814,10 @@ function MapToolbar({
   return host ? createPortal(chrome, host) : null;
 }
 
-function fitMapToPoints(
-  map: MapLibreMap,
-  points: [number, number][],
-  view3d = false,
-) {
-  const pitch = view3d ? Math.max(map.getPitch(), VIEW_3D_PITCH) : 0;
-  const bearing = view3d ? map.getBearing() : 0;
+function fitMapToPoints(map: MapLibreMap, points: [number, number][]) {
   if (points.length === 0) return;
   if (points.length === 1) {
-    map.easeTo({
-      center: points[0],
-      zoom: 15,
-      pitch,
-      bearing,
-      duration: 0,
-    });
+    map.easeTo({ center: points[0], zoom: 15, duration: 0 });
     return;
   }
   let minLng = points[0]![0];
@@ -1098,27 +831,12 @@ function fitMapToPoints(
     maxLat = Math.max(maxLat, lat);
   }
   const { padding, maxZoom } = stageFitPadding(map);
-  // Pitched camera needs extra floor so the ticket stays in frame.
-  const pitchPad = view3d
-    ? {
-        top: padding.top + 12,
-        right: padding.right + 8,
-        bottom: padding.bottom + 36,
-        left: padding.left + 8,
-      }
-    : padding;
   map.fitBounds(
     [
       [minLng, minLat],
       [maxLng, maxLat],
     ] as LngLatBoundsLike,
-    {
-      padding: pitchPad,
-      maxZoom: view3d ? Math.min(maxZoom, 15) : maxZoom,
-      duration: 0,
-      pitch,
-      bearing,
-    },
+    { padding, maxZoom, duration: 0 },
   );
 }
 
@@ -1397,7 +1115,7 @@ function FitPoints({
     }
     lastKey.current = fitKey;
     if (!keyChanged && !appeared) return;
-    fitMapToPoints(map, points, map.getPitch() >= 20);
+    fitMapToPoints(map, points);
   }, [map, isLoaded, points, fitKey]);
 
   return null;
