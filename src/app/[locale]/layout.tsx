@@ -16,8 +16,6 @@ import {
 import { themeBootScript } from "@/lib/theme";
 import "../globals.css";
 
-export const dynamic = "force-static";
-
 export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
@@ -27,6 +25,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
+  "use cache";
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return hallMetadata(locale, getDictionary(locale));

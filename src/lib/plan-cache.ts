@@ -1,8 +1,7 @@
 /**
- * Shared-ish plan response cache for this Node process.
- * Coalesces identical "leave now" / timed searches across concurrent users
- * on the same instance. Pair with MOTIS fetch `revalidate` for cross-instance
- * Data Cache on Vercel.
+ * Process-local plan response cache (L1).
+ * Coalesces identical leave-now searches on one instance.
+ * Timed / geocode / trip use `'use cache: remote'` via motis-server instead.
  */
 
 import { createTtlCache } from "@/lib/ttl-cache";

@@ -11,8 +11,6 @@ import { planJourneyInputSchema, planResponseSchema } from "@/lib/schemas";
 import { isAbortError } from "@/lib/transit/client";
 import { executePlan } from "@/lib/transit/execute-plan";
 
-export const runtime = "nodejs";
-
 function mergeSignals(signals: AbortSignal[]) {
   if (typeof AbortSignal.any === "function") {
     return AbortSignal.any(signals);

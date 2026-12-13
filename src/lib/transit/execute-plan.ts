@@ -5,7 +5,8 @@ import {
   type PlanJourneyInput,
   placeSchema,
 } from "@/lib/schemas";
-import { motisFetch, placeQueryParam, transitModesFor } from "@/lib/transit/client";
+import { placeQueryParam, transitModesFor } from "@/lib/transit/client";
+import { motisServerFetch } from "@/lib/transit/motis-server";
 import { planPageBudget } from "@/lib/motis-load";
 import {
   collectPlanPages,
@@ -106,14 +107,15 @@ export async function executePlan(
     params.set("viaMinimumStay", viaIds.map(() => "0").join(","));
   }
 
-  // Cache "leave now" for ~30s so spikes share MOTIS work (fresh bypasses).
+  // Timed / all-day → durable remote cache. Leave-now + fresh bypass remote
+  // (process-local plan-cache still coalesces identical leave-now hits).
   const revalidate = parsedInput.fresh
     ? undefined
     : allDay
       ? 60
       : time
         ? 45
-        : 30;
+        : undefined;
   const stamp = time ?? parsedInput.time;
   const arriveBy = allDay ? false : parsedInput.arriveBy;
   const enoughUnique = allDay ? DAY_ENOUGH_JOURNEYS : NEAR_ENOUGH_JOURNEYS;
@@ -283,7 +285,7 @@ async function fetchPlanPage(
 ) {
   throwIfAborted(signal);
   if (language) params.set("language", language);
-  const body = await motisFetch("/v5/plan", params, {
+  const body = await motisServerFetch("/v5/plan", params, {
     language,
     revalidate,
     signal,

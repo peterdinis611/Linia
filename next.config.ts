@@ -34,9 +34,17 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   trailingSlash: false,
   cacheMaxMemorySize: 80 * MB,
+  // Durable MOTIS reads via `'use cache: remote'` (geocode / trip / timed plan).
+  cacheComponents: true,
+  partialPrefetching: true,
   // Keep Turbopack rooted on this repo (parent folder may have other lockfiles).
   turbopack: {
     root: process.cwd(),
+  },
+
+  experimental: {
+    // DevTools timeline for slow App Router requests (layout / actions / data).
+    requestInsights: true,
   },
 
   logging: {

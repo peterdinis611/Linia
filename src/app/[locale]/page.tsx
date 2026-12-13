@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { JourneySearch } from "@/features/journey";
 import {
   encodeShareQuery,
@@ -14,6 +15,9 @@ type PageProps = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+/** Share-link metadata reads searchParams — allow blocking until converted. */
+export const instant = false;
 
 export async function generateMetadata({
   params,
@@ -89,5 +93,9 @@ export async function generateMetadata({
 }
 
 export default function Home() {
-  return <JourneySearch/>;
+  return (
+    <Suspense fallback={null}>
+      <JourneySearch />
+    </Suspense>
+  );
 }

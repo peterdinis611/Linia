@@ -8,7 +8,7 @@ import {
   geocodeOutputSchema,
   reverseGeocodeInputSchema,
 } from "@/lib/schemas";
-import { motisFetch } from "@/lib/transit/client";
+import { motisServerFetch } from "@/lib/transit/motis-server";
 import { rankGeocodeMatches } from "@/lib/transit/geocode-rank";
 import type { GeocodeMatch } from "@/lib/transit/types";
 
@@ -31,7 +31,7 @@ export const geocodeAction = actionClient
     if (parsedInput.type === "PLACE") {
       params.set("type", "PLACE");
       const places = parseGeocodeMatches(
-        await motisFetch("/v1/geocode", params, {
+        await motisServerFetch("/v1/geocode", params, {
           language: parsedInput.language,
           revalidate: 1800,
         }),
@@ -45,11 +45,11 @@ export const geocodeAction = actionClient
     const stopParams = new URLSearchParams(params);
     stopParams.set("type", "STOP");
     const [all, stops] = await Promise.all([
-      motisFetch("/v1/geocode", params, {
+      motisServerFetch("/v1/geocode", params, {
         language: parsedInput.language,
         revalidate: 1800,
       }),
-      motisFetch("/v1/geocode", stopParams, {
+      motisServerFetch("/v1/geocode", stopParams, {
         language: parsedInput.language,
         revalidate: 1800,
       }),
@@ -75,7 +75,7 @@ export const reverseGeocodeAction = actionClient
 
     const preferred = rankGeocodeMatches(
       parseGeocodeMatches(
-        await motisFetch("/v1/reverse-geocode", params, {
+        await motisServerFetch("/v1/reverse-geocode", params, {
           language: parsedInput.language,
           revalidate: 1800,
         }),
@@ -91,7 +91,7 @@ export const reverseGeocodeAction = actionClient
     if (parsedInput.language) fallback.set("language", parsedInput.language);
     return rankGeocodeMatches(
       parseGeocodeMatches(
-        await motisFetch("/v1/reverse-geocode", fallback, {
+        await motisServerFetch("/v1/reverse-geocode", fallback, {
           language: parsedInput.language,
           revalidate: 1800,
         }),

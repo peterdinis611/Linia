@@ -2,13 +2,9 @@ import { TransitError } from "@/lib/errors";
 import { beginMotisWork, noteMotis429 } from "@/lib/motis-load";
 import { hasMappableCoords } from "./geocode-rank";
 import type { DistanceFilter, ModeFilter, SelectedPlace } from "@/lib/schemas";
+import { MOTIS_BASE, USER_AGENT } from "./motis-config";
 
-export const MOTIS_BASE = (
-  process.env.MOTIS_BASE ?? "https://api.transitous.org/api"
-).replace(/\/$/, "");
-
-export const USER_AGENT =
-  "Linia/0.1 (open-source transit search; https://github.com/peterdinis)";
+export { MOTIS_BASE, USER_AGENT } from "./motis-config";
 
 const TRAIN_MODES = [
   "RAIL",

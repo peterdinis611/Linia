@@ -1,6 +1,6 @@
 import { TransitError } from "@/lib/errors";
 import { geocodeMatchSchema } from "@/lib/schemas";
-import { motisFetch } from "./client";
+import { motisServerFetch } from "./motis-server";
 import { isRoutableStop } from "./place";
 import type { SelectedPlace } from "./types";
 
@@ -18,7 +18,7 @@ export async function resolveStopId(
     type: "STOP",
   });
   if (language) params.set("language", language);
-  const matches = await motisFetch("/v1/reverse-geocode", params, {
+  const matches = await motisServerFetch("/v1/reverse-geocode", params, {
     language,
     revalidate: 1800,
   });
