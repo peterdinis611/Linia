@@ -220,6 +220,8 @@ export const en = {
     pinned: "Pinned: {name}",
     europe: "Europe",
     clickToSet: "Click the map to set {target}. Drag pins to adjust.",
+    clickForBoard:
+      "Zoom in until the pointer appears, then click a city for its board.",
     picking: "Stamp {target} on the chart.",
     targetOrigin: "origin",
     targetDestination: "destination",

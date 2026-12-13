@@ -223,6 +223,7 @@ export const cs: Messages = {
     pinned: "Připnuto: {name}",
     europe: "Evropa",
     clickToSet: "Klikněte na mapu a nastavte {target}. Špendlíky můžete posunout.",
+    clickForBoard: "Přibližte město a klikněte pro příjezdy a odjezdy.",
     picking: "Orazítkujte {target} na mapě.",
     targetOrigin: "výchozí bod",
     targetDestination: "cíl",

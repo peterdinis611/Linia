@@ -223,6 +223,7 @@ export const de: Messages = {
     pinned: "Angeheftet: {name}",
     europe: "Europa",
     clickToSet: "Klicke auf die Karte, um {target} zu setzen. Nadeln zum Anpassen ziehen.",
+    clickForBoard: "Stadt heranzoomen, dann klicken für Ankunft und Abfahrt.",
     picking: "Stemple {target} auf die Karte.",
     targetOrigin: "den Start",
     targetDestination: "das Ziel",

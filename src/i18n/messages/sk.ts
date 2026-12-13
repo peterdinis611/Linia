@@ -222,6 +222,8 @@ export const sk: Messages = {
     pinned: "Pripnuté: {name}",
     europe: "Európa",
     clickToSet: "Kliknite na mapu a nastavte {target}. Špendlíky môžete posunúť.",
+    clickForBoard:
+      "Priblížte, kým sa kurzor zmení na ruku, potom kliknite na mesto pre tabuľu.",
     picking: "Pečiatkujte {target} na mape.",
     targetOrigin: "východisko",
     targetDestination: "cieľ",

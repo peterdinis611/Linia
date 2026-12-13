@@ -223,6 +223,7 @@ export const uk: Messages = {
     pinned: "Прикріплено: {name}",
     europe: "Європа",
     clickToSet: "Клацніть карту, щоб поставити {target}. Шпильки можна посунути.",
+    clickForBoard: "Наблизьте місто й клацніть для прибуттів та відправлень.",
     picking: "Поставте печатку {target} на мапі.",
     targetOrigin: "відправлення",
     targetDestination: "призначення",

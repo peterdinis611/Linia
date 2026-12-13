@@ -223,6 +223,7 @@ export const hu: Messages = {
     pinned: "Kitűzve: {name}",
     europe: "Európa",
     clickToSet: "Kattints a térképre, hogy {target} legyen. A tűket húzhatod.",
+    clickForBoard: "Nagyíts egy városra, majd kattints a menetrendhez.",
     picking: "Pecsételd {target} a térképre.",
     targetOrigin: "az indulást",
     targetDestination: "a célt",

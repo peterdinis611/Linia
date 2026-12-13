@@ -22,7 +22,7 @@ import {
   setMapEnabled,
   subscribeMapEnabled,
 } from "../lib/map-perf";
-import { roleForMapClick } from "../lib/pins";
+import { BOARD_MAP_ZOOM, roleForMapClick } from "../lib/pins";
 import { itineraryKey } from "../lib/share";
 import { HallTape } from "./AlertStrip";
 import { QuickRoutes } from "./QuickRoutes";
@@ -63,7 +63,7 @@ type RouteMapProps = {
   lockPins?: boolean;
   onTogglePocket: () => void;
   onPickModeChange: (mode: MapPickMode) => void;
-  onMapClick: (lat: number, lon: number) => void;
+  onMapClick: (lat: number, lon: number, zoom: number) => void | Promise<boolean | void>;
   onMarkerDrag: (
     role: "from" | "to" | `via.${number}`,
     lat: number,
@@ -288,7 +288,11 @@ export function RouteMap({
           pickMode={pickMode}
           full={full}
           lockPins={lockPins}
-          onMapClick={onMapClick}
+          onMapClick={async (lat, lon, zoom) => {
+            const opened = await onMapClick(lat, lon, zoom);
+            if (opened && full) setFull(false);
+            return opened;
+          }}
           onMarkerDrag={onMarkerDrag}
           onToggleFull={() => setFull((value) => !value)}
           onSelectJourney={onSelectJourney}
@@ -431,6 +435,9 @@ export function RouteMap({
                           : t("map.targetVia"),
                   })}
                 </p>
+              ) : null}
+              {!pendingPick && pickMode === "idle" ? (
+                <p className="map-plaque-hint">{t("map.clickForBoard")}</p>
               ) : null}
               {approximate ? (
                 <p className="map-plaque-hint">{t("map.approximate")}</p>

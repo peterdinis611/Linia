@@ -223,6 +223,7 @@ export const fr: Messages = {
     pinned: "Épinglé : {name}",
     europe: "Europe",
     clickToSet: "Cliquez la carte pour définir {target}. Déplacez les épingles.",
+    clickForBoard: "Zoomez sur une ville, puis cliquez pour les horaires.",
     picking: "Tamponnez {target} sur la carte.",
     targetOrigin: "l’origine",
     targetDestination: "la destination",

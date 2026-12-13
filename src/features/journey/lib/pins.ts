@@ -1,6 +1,9 @@
 import { MAX_VIA_STOPS } from "@/lib/transit/place";
 import type { SelectedPlace } from "@/lib/transit/types";
 
+/** Map clicks at this zoom (or closer) open the station board, unless a pin tool is armed. */
+export const BOARD_MAP_ZOOM = 8;
+
 export type PinRole = "from" | "to" | "via";
 export type MapPickMode = "idle" | PinRole;
 export type PinPlaces = {

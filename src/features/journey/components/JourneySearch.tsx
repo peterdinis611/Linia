@@ -226,6 +226,11 @@ export function JourneySearch() {
     if (sig === boardSigRef.current) return;
     boardSigRef.current = sig;
     playBoardCascade();
+    if (search.boardView) {
+      document
+        .querySelector("[data-tour='board']")
+        ?.scrollIntoView({ block: "nearest" });
+    }
   }, [
     search.loading,
     search.refreshing,

@@ -51,6 +51,7 @@ import {
 } from "@/lib/transit/path";
 import type { Itinerary, Place, SelectedPlace } from "@/lib/transit/types";
 import type { MapPickMode } from "../hooks/use-journey-search";
+import { BOARD_MAP_ZOOM } from "../lib/pins";
 import { itineraryIsLive, legPhase, livePositionOnLeg } from "../lib/progress";
 import { itineraryKey } from "../lib/share";
 import { tightTransferAtPlace, tightTransfers } from "../lib/ticket-notes";
@@ -111,7 +112,7 @@ type RouteMapInnerProps = {
   pickMode: MapPickMode;
   full?: boolean;
   lockPins?: boolean;
-  onMapClick: (lat: number, lon: number) => void;
+  onMapClick: (lat: number, lon: number, zoom: number) => void | Promise<boolean | void>;
   onMarkerDrag: (
     role: "from" | "to" | `via.${number}`,
     lat: number,
@@ -645,17 +646,35 @@ function MapClickCatcher({
   onClick,
 }: {
   pickMode: MapPickMode;
-  onClick: (lat: number, lon: number) => void;
+  onClick: (
+    lat: number,
+    lon: number,
+    zoom: number,
+  ) => void | Promise<boolean | void>;
 }) {
   const { map, isLoaded } = useMap();
 
   useEffect(() => {
-    if (!map) return;
-    map.getCanvas().style.cursor = pickMode === "idle" ? "" : "crosshair";
+    if (!map || !isLoaded) return;
+
+    const syncCursor = () => {
+      if (pickMode !== "idle") {
+        map.getCanvas().style.cursor = "crosshair";
+        return;
+      }
+      map.getCanvas().style.cursor =
+        map.getZoom() >= BOARD_MAP_ZOOM ? "pointer" : "";
+    };
+
+    syncCursor();
+    map.on("zoom", syncCursor);
+    map.on("zoomend", syncCursor);
     return () => {
+      map.off("zoom", syncCursor);
+      map.off("zoomend", syncCursor);
       map.getCanvas().style.cursor = "";
     };
-  }, [map, pickMode]);
+  }, [map, isLoaded, pickMode]);
 
   useEffect(() => {
     if (!map || !isLoaded) return;
@@ -668,7 +687,7 @@ function MapClickCatcher({
       ) {
         return;
       }
-      onClick(event.lngLat.lat, event.lngLat.lng);
+      void onClick(event.lngLat.lat, event.lngLat.lng, map.getZoom());
     };
     map.on("click", handle);
     return () => {

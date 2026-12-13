@@ -66,7 +66,7 @@ export function hallMetadata(locale: Locale, dict: Messages) {
   const url = localeUrl(locale);
   const image = localeOgImage(locale, dict.meta.title);
   return {
-    metadataBase: new URL(siteOrigin()),
+    metadataBase: siteOrigin(),
     title: dict.meta.title,
     description: dict.meta.description,
     applicationName: "Linia",

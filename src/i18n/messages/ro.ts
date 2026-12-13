@@ -223,6 +223,7 @@ export const ro: Messages = {
     pinned: "Prins: {name}",
     europe: "Europa",
     clickToSet: "Apasă harta ca să setezi {target}. Poți muta ace.",
+    clickForBoard: "Apropie un oraș, apoi apasă pentru sosiri și plecări.",
     picking: "Ștampilează {target} pe hartă.",
     targetOrigin: "originea",
     targetDestination: "destinația",

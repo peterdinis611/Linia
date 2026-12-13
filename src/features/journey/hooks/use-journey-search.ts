@@ -53,6 +53,7 @@ import {
 } from "../lib/share";
 import { addDaysToDateTime } from "../lib/datetime";
 import {
+  BOARD_MAP_ZOOM,
   nextPickAfter,
   otherEnd,
   placesAfterPin,
@@ -172,6 +173,8 @@ export function useJourneySearch() {
   const [fieldErrors, setFieldErrors] = useState<JourneyFormFieldErrors>({});
   const [mapFitKey, setMapFitKey] = useState(0);
   const [pickMode, setPickMode] = useState<MapPickMode>("idle");
+  /** True only after the user arms a pin tool — auto-advance to "to" must not block board clicks. */
+  const [pinArmed, setPinArmed] = useState(false);
   const [pendingPick, setPendingPick] = useState<SelectedPlace | null>(null);
   const [pinBusy, setPinBusy] = useState(false);
   const [shareQuery, setShareQuery] = useState("");
@@ -518,6 +521,7 @@ export function useJourneySearch() {
   function handlePickModeChange(mode: MapPickMode) {
     if (mode === "idle" || mode === pickMode) {
       setPickMode("idle");
+      setPinArmed(false);
       return;
     }
     if (mode === "via") {
@@ -528,6 +532,7 @@ export function useJourneySearch() {
       applyMapPlace(mode, pendingPick);
       return;
     }
+    setPinArmed(true);
     setPickMode(mode);
   }
 
@@ -1091,21 +1096,31 @@ export function useJourneySearch() {
     return coordPlace(lat, lon);
   }
 
-  async function handleMapClick(lat: number, lon: number) {
-    if (pinBusyRef.current) return;
+  async function handleMapClick(
+    lat: number,
+    lon: number,
+    zoom = 0,
+  ): Promise<boolean> {
+    if (pinBusyRef.current) return false;
     pinBusyRef.current = true;
     setPinBusy(true);
     try {
-      const role =
-        routeMode === "board"
-          ? "from"
-          : roleForMapClick(pickMode, { from, to, via });
+      const openBoard =
+        routeMode === "board" || (zoom >= BOARD_MAP_ZOOM && !pinArmed);
+      if (openBoard) {
+        const place = await lookupPlace(lat, lon, true);
+        openBoardAt(place);
+        return true;
+      }
+      const role = roleForMapClick(pickMode, { from, to, via });
       const place = await lookupPlace(lat, lon, role === "via");
       if (role === "pending") {
         setPendingPick(place);
-        return;
+        return false;
       }
       applyMapPlace(role, place);
+      setPinArmed(false);
+      return false;
     } finally {
       pinBusyRef.current = false;
       setPinBusy(false);
@@ -1378,8 +1393,7 @@ export function useJourneySearch() {
     }
   }
 
-  function handleOpenStation(place: Place) {
-    const station = placeToSelected(place);
+  function openBoardAt(station: SelectedPlace) {
     setFrom(station);
     setRouteMode("board");
     setWantReturn(false);
@@ -1387,6 +1401,10 @@ export function useJourneySearch() {
     setLeaveNow(true);
     setArriveBy(false);
     setAllDay(false);
+    setPickMode("idle");
+    setPinArmed(false);
+    setPendingPick(null);
+    clearPlaceErrors();
     void runBoard({
       from: station,
       datetime: toLocalDateTimeValue(),
@@ -1397,6 +1415,10 @@ export function useJourneySearch() {
       distanceFilter,
       city,
     });
+  }
+
+  function handleOpenStation(place: Place) {
+    openBoardAt(placeToSelected(place));
   }
 
   function handleSelectedIndexChange(index: number) {

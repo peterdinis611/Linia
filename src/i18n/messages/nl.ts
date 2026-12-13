@@ -223,6 +223,7 @@ export const nl: Messages = {
     pinned: "Gepind: {name}",
     europe: "Europa",
     clickToSet: "Klik op de kaart om {target} te zetten. Sleep de spelden.",
+    clickForBoard: "Zoom in op een stad en klik voor aankomst en vertrek.",
     picking: "Stempel {target} op de kaart.",
     targetOrigin: "vertrek",
     targetDestination: "bestemming",

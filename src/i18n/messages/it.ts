@@ -225,6 +225,7 @@ export const it: Messages = {
     pinned: "Fissato: {name}",
     europe: "Europa",
     clickToSet: "Clicca la mappa per impostare {target}. Trascina gli spilli.",
+    clickForBoard: "Ingrandisci una città, poi clicca per arrivi e partenze.",
     picking: "Timbra {target} sulla carta.",
     targetOrigin: "la partenza",
     targetDestination: "la destinazione",

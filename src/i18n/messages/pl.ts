@@ -223,6 +223,7 @@ export const pl: Messages = {
     pinned: "Przypięto: {name}",
     europe: "Europa",
     clickToSet: "Kliknij mapę, by ustawić {target}. Pinezki możesz przesunąć.",
+    clickForBoard: "Przybliż miasto i kliknij, by zobaczyć przyjazdy i odjazdy.",
     picking: "Odbij {target} na mapie.",
     targetOrigin: "start",
     targetDestination: "cel",

@@ -223,6 +223,7 @@ export const hr: Messages = {
     pinned: "Prikvačeno: {name}",
     europe: "Europa",
     clickToSet: "Klikni kartu i postavi {target}. Pribadače možeš pomaknuti.",
+    clickForBoard: "Približi grad pa klikni za dolaske i odlaske.",
     picking: "Žigosi {target} na karti.",
     targetOrigin: "polazište",
     targetDestination: "odredište",
